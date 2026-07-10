@@ -26,11 +26,19 @@ const mockRedis = process.env.MOCK_REDIS === 'true';
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         pinoHttp: {
-          level: configService.get<string>('NODE_ENV') === 'production' ? 'info' : 'debug',
-          transport: configService.get<string>('NODE_ENV') !== 'production'
-            ? { target: 'pino-pretty', options: { colorize: true } }
-            : undefined,
-          redact: ['req.headers.authorization', 'req.headers.cookie', 'req.body.password'],
+          level:
+            configService.get<string>('NODE_ENV') === 'production'
+              ? 'info'
+              : 'debug',
+          transport:
+            configService.get<string>('NODE_ENV') !== 'production'
+              ? { target: 'pino-pretty', options: { colorize: true } }
+              : undefined,
+          redact: [
+            'req.headers.authorization',
+            'req.headers.cookie',
+            'req.body.password',
+          ],
         },
       }),
     }),

@@ -1,4 +1,12 @@
-import { Controller, Post, Body, UseGuards, UseInterceptors, Headers, Req } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  UseInterceptors,
+  Headers,
+  Req,
+} from '@nestjs/common';
 import { BookingService } from './booking.service.js';
 import { BookSlotDto } from './dto/book-slot.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -6,7 +14,13 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { Role } from '../../common/types.js';
 import { IdempotencyInterceptor } from '../../common/idempotency.interceptor.js';
-import { ApiTags, ApiOperation, ApiResponse, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiHeader,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('Consultation Booking')
 @Controller('bookings')
@@ -20,13 +34,17 @@ export class BookingController {
   @ApiBearerAuth()
   @ApiHeader({
     name: 'x-idempotency-key',
-    description: 'Unique key to identify mutating requests and prevent double transactions',
+    description:
+      'Unique key to identify mutating requests and prevent double transactions',
     required: true,
   })
   @ApiOperation({ summary: 'Book doctor availability slot (Patient only)' })
   @ApiResponse({ status: 201, description: 'Slot successfully booked' })
   @ApiResponse({ status: 400, description: 'Invalid date or parameters' })
-  @ApiResponse({ status: 409, description: 'Slot already booked / Idempotency conflict' })
+  @ApiResponse({
+    status: 409,
+    description: 'Slot already booked / Idempotency conflict',
+  })
   async bookSlot(
     @Req() req: any,
     @Body() dto: BookSlotDto,

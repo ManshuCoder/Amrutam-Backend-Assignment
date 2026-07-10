@@ -14,19 +14,21 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
     const token = this.extractTokenFromHeader(request);
-    
+
     if (!token) {
       throw new UnauthorizedException('Authentication token missing');
     }
-    
+
     try {
       const payload = await this.jwtService.verifyAsync(token);
       // Attach the payload (user details) to the request object
       (request as any).user = payload;
     } catch {
-      throw new UnauthorizedException('Invalid or expired authentication token');
+      throw new UnauthorizedException(
+        'Invalid or expired authentication token',
+      );
     }
-    
+
     return true;
   }
 

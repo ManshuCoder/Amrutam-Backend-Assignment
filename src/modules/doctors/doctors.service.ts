@@ -15,9 +15,7 @@ export class DoctorsService {
     // Search doctors matching constraints
     const doctors = await this.prisma.doctor.findMany({
       where: {
-        specialization: specialty
-          ? { contains: specialty }
-          : undefined,
+        specialization: specialty ? { contains: specialty } : undefined,
         rating: {
           gte: minRatingVal,
         },
@@ -44,7 +42,9 @@ export class DoctorsService {
       let decryptedName = 'Encrypted Doctor';
       if (doc.user.profile?.fullName) {
         try {
-          decryptedName = this.encryptionService.decrypt(doc.user.profile.fullName);
+          decryptedName = this.encryptionService.decrypt(
+            doc.user.profile.fullName,
+          );
         } catch {
           decryptedName = 'Decryption Error';
         }
@@ -64,7 +64,9 @@ export class DoctorsService {
     // Filter by name (in-memory since name is encrypted in the database)
     if (name) {
       const searchName = name.toLowerCase();
-      return results.filter((doc) => doc.fullName.toLowerCase().includes(searchName));
+      return results.filter((doc) =>
+        doc.fullName.toLowerCase().includes(searchName),
+      );
     }
 
     return results;

@@ -14,7 +14,9 @@ export class PrescriptionsProcessor extends WorkerHost {
 
   async process(job: Job<any, any, string>): Promise<any> {
     const { consultationId, prescriptionId } = job.data;
-    this.logger.log(`Starting background PDF generation job for Prescription: ${prescriptionId}`);
+    this.logger.log(
+      `Starting background PDF generation job for Prescription: ${prescriptionId}`,
+    );
 
     try {
       // 1. Simulate heavy PDF compilation task (e.g., rendering views, signing PDFs)
@@ -28,14 +30,20 @@ export class PrescriptionsProcessor extends WorkerHost {
         data: { signedPdfUrl: pdfUrl },
       });
 
-      this.logger.log(`Successfully completed PDF generation and uploaded to S3. URL: ${pdfUrl}`);
+      this.logger.log(
+        `Successfully completed PDF generation and uploaded to S3. URL: ${pdfUrl}`,
+      );
 
       // 3. Trigger mock notification job (e.g., sending SMS or Email to patient)
-      this.logger.log(`Sending prescription email notification for Consultation: ${consultationId}`);
-      
+      this.logger.log(
+        `Sending prescription email notification for Consultation: ${consultationId}`,
+      );
+
       return { success: true, pdfUrl };
     } catch (error: any) {
-      this.logger.error(`Failed to process prescription PDF generation for ID: ${prescriptionId}. Error: ${error.message}`);
+      this.logger.error(
+        `Failed to process prescription PDF generation for ID: ${prescriptionId}. Error: ${error.message}`,
+      );
       throw error; // Re-throwing fails the job to trigger BullMQ retry backoffs
     }
   }

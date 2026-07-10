@@ -14,7 +14,10 @@ import { PrismaService } from './prisma.service.js';
 export class IdempotencyInterceptor implements NestInterceptor {
   constructor(private readonly prisma: PrismaService) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<any>> {
     const request = context.switchToHttp().getRequest();
     const response = context.switchToHttp().getResponse();
 
@@ -49,12 +52,16 @@ export class IdempotencyInterceptor implements NestInterceptor {
 
     if (existing) {
       if (existing.userId !== userId) {
-        throw new ConflictException('Idempotency key belongs to a different user');
+        throw new ConflictException(
+          'Idempotency key belongs to a different user',
+        );
       }
 
       // If responseStatus is 102, it means the request is currently being processed
       if (existing.responseStatus === 102) {
-        throw new ConflictException('Request with this idempotency key is already in progress');
+        throw new ConflictException(
+          'Request with this idempotency key is already in progress',
+        );
       }
 
       // Return the cached response

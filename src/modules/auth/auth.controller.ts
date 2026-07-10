@@ -3,7 +3,12 @@ import { AuthService } from './auth.service.js';
 import { SignupDto } from './dto/signup.dto.js';
 import { LoginDto, VerifyMfaDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -30,8 +35,13 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Post('mfa/setup')
-  @ApiOperation({ summary: 'Generate MFA setup details (Google Authenticator)' })
-  @ApiResponse({ status: 200, description: 'MFA setup URI and secret returned' })
+  @ApiOperation({
+    summary: 'Generate MFA setup details (Google Authenticator)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'MFA setup URI and secret returned',
+  })
   async setupMfa(@Req() req: any) {
     return this.authService.setupMfa(req.user.id);
   }
@@ -47,7 +57,10 @@ export class AuthController {
 
   @Post('mfa/verify')
   @ApiOperation({ summary: 'Verify MFA code for temporary login tokens' })
-  @ApiResponse({ status: 200, description: 'Fully authenticated JWT token returned' })
+  @ApiResponse({
+    status: 200,
+    description: 'Fully authenticated JWT token returned',
+  })
   @ApiResponse({ status: 401, description: 'Invalid verification code' })
   async verifyMfa(
     @Body('tempToken') tempToken: string,

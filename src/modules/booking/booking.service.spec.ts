@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BookingService } from './booking.service.js';
 import { PrismaService } from '../../common/prisma.service.js';
-import { ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  ConflictException,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { SlotStatus } from '../../common/types.js';
 
 describe('BookingService', () => {
@@ -49,7 +53,7 @@ describe('BookingService', () => {
     };
 
     mockPrisma.payment.findUnique.mockResolvedValue(null);
-    
+
     // Future date
     const futureDate = new Date();
     futureDate.setHours(futureDate.getHours() + 2);
@@ -66,7 +70,10 @@ describe('BookingService', () => {
     ]);
 
     mockPrisma.availabilitySlot.update.mockResolvedValue({});
-    mockPrisma.consultation.create.mockResolvedValue({ id: 'consultation-uuid', status: 'SCHEDULED' });
+    mockPrisma.consultation.create.mockResolvedValue({
+      id: 'consultation-uuid',
+      status: 'SCHEDULED',
+    });
     mockPrisma.payment.create.mockResolvedValue({});
     mockPrisma.auditLog.create.mockResolvedValue({});
 
@@ -92,9 +99,13 @@ describe('BookingService', () => {
       transactionId: 'tx_already_used',
     };
 
-    mockPrisma.payment.findUnique.mockResolvedValue({ id: 'existing-payment-id' });
+    mockPrisma.payment.findUnique.mockResolvedValue({
+      id: 'existing-payment-id',
+    });
 
-    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(ConflictException);
+    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(
+      ConflictException,
+    );
     expect(mockPrisma.$queryRaw).not.toHaveBeenCalled();
   });
 
@@ -109,7 +120,9 @@ describe('BookingService', () => {
     mockPrisma.payment.findUnique.mockResolvedValue(null);
     mockPrisma.$queryRaw.mockResolvedValue([]); // No slot returned
 
-    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(NotFoundException);
+    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('should throw ConflictException if the slot is already booked', async () => {
@@ -130,7 +143,9 @@ describe('BookingService', () => {
       },
     ]);
 
-    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(ConflictException);
+    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(
+      ConflictException,
+    );
   });
 
   it('should throw BadRequestException if booking a slot in the past', async () => {
@@ -142,7 +157,7 @@ describe('BookingService', () => {
     };
 
     mockPrisma.payment.findUnique.mockResolvedValue(null);
-    
+
     // Past date
     const pastDate = new Date();
     pastDate.setHours(pastDate.getHours() - 2);
@@ -156,6 +171,8 @@ describe('BookingService', () => {
       },
     ]);
 
-    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(BadRequestException);
+    await expect(service.bookSlot(patientId, dto)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });

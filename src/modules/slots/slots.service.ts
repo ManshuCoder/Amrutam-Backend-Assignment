@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { CreateSlotDto } from './dto/create-slot.dto.js';
 import { SlotStatus } from '../../common/types.js';
@@ -44,7 +48,9 @@ export class SlotsService {
     });
 
     if (overlapping) {
-      throw new BadRequestException('This slot overlaps with an existing availability slot');
+      throw new BadRequestException(
+        'This slot overlaps with an existing availability slot',
+      );
     }
 
     const slot = await this.prisma.availabilitySlot.create({

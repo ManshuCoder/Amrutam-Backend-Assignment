@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { EncryptionService } from '../../common/encryption.service.js';
 import { JwtService } from '@nestjs/jwt';
@@ -42,10 +47,18 @@ export class AuthService {
 
       // Encrypt sensitive profile PII
       const fullName = this.encryptionService.encrypt(dto.fullName);
-      const phone = dto.phone ? this.encryptionService.encrypt(dto.phone) : null;
-      const address = dto.address ? this.encryptionService.encrypt(dto.address) : null;
-      const dateOfBirth = dto.dateOfBirth ? this.encryptionService.encrypt(dto.dateOfBirth) : null;
-      const gender = dto.gender ? this.encryptionService.encrypt(dto.gender) : null;
+      const phone = dto.phone
+        ? this.encryptionService.encrypt(dto.phone)
+        : null;
+      const address = dto.address
+        ? this.encryptionService.encrypt(dto.address)
+        : null;
+      const dateOfBirth = dto.dateOfBirth
+        ? this.encryptionService.encrypt(dto.dateOfBirth)
+        : null;
+      const gender = dto.gender
+        ? this.encryptionService.encrypt(dto.gender)
+        : null;
 
       await tx.profile.create({
         data: {
@@ -61,7 +74,9 @@ export class AuthService {
       // If user is a doctor, create Doctor profile
       if (dto.role === 'DOCTOR') {
         if (!dto.specialization) {
-          throw new BadRequestException('Specialization is required for doctor role');
+          throw new BadRequestException(
+            'Specialization is required for doctor role',
+          );
         }
         await tx.doctor.create({
           data: {
@@ -157,8 +172,13 @@ export class AuthService {
     }
 
     const secret = generateSecret();
-    const appName = this.configService.get<string>('MFA_APP_NAME') || 'AmrutamTelemedicine';
-    const otpAuthUrl = generateURI({ issuer: appName, label: user.email, secret });
+    const appName =
+      this.configService.get<string>('MFA_APP_NAME') || 'AmrutamTelemedicine';
+    const otpAuthUrl = generateURI({
+      issuer: appName,
+      label: user.email,
+      secret,
+    });
 
     // Save secret temporarily (we enable MFA fully only after verification)
     await this.prisma.user.update({

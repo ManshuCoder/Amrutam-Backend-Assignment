@@ -32,7 +32,7 @@ const mockRedis = process.env.MOCK_REDIS === 'true';
             useValue: {
               add: async (name: string, data: any) => {
                 console.log(`[MockQueue] Enqueued job: ${name}`, data);
-                
+
                 // Simulate in-process execution of PDF generation
                 setTimeout(async () => {
                   try {
@@ -42,12 +42,14 @@ const mockRedis = process.env.MOCK_REDIS === 'true';
                       where: { id: data.prescriptionId },
                       data: { signedPdfUrl: pdfUrl },
                     });
-                    console.log(`[MockQueue] Generated PDF for prescription: ${data.prescriptionId}`);
+                    console.log(
+                      `[MockQueue] Generated PDF for prescription: ${data.prescriptionId}`,
+                    );
                   } catch (err) {
                     console.error('[MockQueue] Error running mock job:', err);
                   }
                 }, 1000);
-                
+
                 return { id: 'mock-job-id' };
               },
             },

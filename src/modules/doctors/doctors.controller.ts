@@ -9,9 +9,21 @@ export class DoctorsController {
 
   @Get()
   @ApiOperation({ summary: 'Search and filter doctor directories' })
-  @ApiQuery({ name: 'specialty', required: false, description: 'Doctor specialty (e.g., Cardiology)' })
-  @ApiQuery({ name: 'minRating', required: false, description: 'Minimum rating filter' })
-  @ApiQuery({ name: 'name', required: false, description: 'Doctor full name lookup' })
+  @ApiQuery({
+    name: 'specialty',
+    required: false,
+    description: 'Doctor specialty (e.g., Cardiology)',
+  })
+  @ApiQuery({
+    name: 'minRating',
+    required: false,
+    description: 'Minimum rating filter',
+  })
+  @ApiQuery({
+    name: 'name',
+    required: false,
+    description: 'Doctor full name lookup',
+  })
   @ApiResponse({ status: 200, description: 'List of matching doctors' })
   async searchDoctors(
     @Query('specialty') specialty?: string,

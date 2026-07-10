@@ -1,4 +1,12 @@
-import { IsEmail, IsString, MinLength, IsEnum, IsOptional, IsArray, IsNotEmpty } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  IsEnum,
+  IsOptional,
+  IsArray,
+  IsNotEmpty,
+} from 'class-validator';
 import { Role } from '../../../common/types.js';
 
 export class SignupDto {

@@ -40,11 +40,13 @@ export class AnalyticsService {
       memoryUsage: {
         totalGb: Math.round((os.totalmem() / 1024 / 1024 / 1024) * 100) / 100,
         freeGb: Math.round((os.freemem() / 1024 / 1024 / 1024) * 100) / 100,
-        usedPercent: Math.round(((os.totalmem() - os.freemem()) / os.totalmem()) * 100),
+        usedPercent: Math.round(
+          ((os.totalmem() - os.freemem()) / os.totalmem()) * 100,
+        ),
       },
       networkStats: {
         connectionsActive: 12, // placeholder for live telemetry monitoring
-        p95LatencyMs: 110,     // reads mock telemetry stats
+        p95LatencyMs: 110, // reads mock telemetry stats
         p99LatencyMs: 180,
       },
     };

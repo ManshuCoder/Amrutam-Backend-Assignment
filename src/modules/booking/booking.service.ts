@@ -1,4 +1,9 @@
-import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { BookSlotDto } from './dto/book-slot.dto.js';
 import { SlotStatus } from '../../common/types.js';
@@ -15,7 +20,9 @@ export class BookingService {
         where: { transactionId: dto.transactionId },
       });
       if (existingPayment) {
-        throw new ConflictException('Payment transaction ID has already been processed');
+        throw new ConflictException(
+          'Payment transaction ID has already been processed',
+        );
       }
 
       // 2. Lock the availability slot row using raw SELECT FOR UPDATE for concurrency safety
@@ -31,7 +38,9 @@ export class BookingService {
 
       // 3. Verify slot availability status
       if (slot.status !== SlotStatus.AVAILABLE) {
-        throw new ConflictException('This slot has already been booked by another user');
+        throw new ConflictException(
+          'This slot has already been booked by another user',
+        );
       }
 
       if (new Date(slot.startTime) <= new Date()) {

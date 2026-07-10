@@ -34,9 +34,9 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('Amrutam Telemedicine Core APIs')
     .setDescription(
-      'API specification for Amrutam\'s telemedicine system. ' +
-      'Implements secure RBAC, MFA, transactional slots booking with row locks, ' +
-      'and end-to-end PII/PHI encryption protocols.',
+      "API specification for Amrutam's telemedicine system. " +
+        'Implements secure RBAC, MFA, transactional slots booking with row locks, ' +
+        'and end-to-end PII/PHI encryption protocols.',
     )
     .setVersion('1.0')
     .addBearerAuth()
@@ -48,6 +48,8 @@ async function bootstrap() {
   const port = process.env.PORT || 3000;
   await app.listen(port);
   console.log(`\n🚀 Telemedicine backend running on: http://localhost:${port}`);
-  console.log(`📖 Interactive API specifications available at: http://localhost:${port}/api/docs\n`);
+  console.log(
+    `📖 Interactive API specifications available at: http://localhost:${port}/api/docs\n`,
+  );
 }
 bootstrap();

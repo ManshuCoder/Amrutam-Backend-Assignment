@@ -1,10 +1,19 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { EncryptionService } from '../../common/encryption.service.js';
 import { CompleteConsultationDto } from './dto/complete-consultation.dto.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { ConsultationStatus, SlotStatus, PaymentStatus } from '../../common/types.js';
+import {
+  ConsultationStatus,
+  SlotStatus,
+  PaymentStatus,
+} from '../../common/types.js';
 
 @Injectable()
 export class ConsultationsService {
@@ -14,12 +23,18 @@ export class ConsultationsService {
     @InjectQueue('prescriptions') private readonly prescriptionQueue: Queue,
   ) {}
 
-  async completeConsultation(doctorId: string, consultationId: string, dto: CompleteConsultationDto) {
+  async completeConsultation(
+    doctorId: string,
+    consultationId: string,
+    dto: CompleteConsultationDto,
+  ) {
     const doctorProfile = await this.prisma.doctor.findUnique({
       where: { userId: doctorId },
     });
     if (!doctorProfile) {
-      throw new ForbiddenException('Only registered doctors can complete consultations');
+      throw new ForbiddenException(
+        'Only registered doctors can complete consultations',
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -33,7 +48,9 @@ export class ConsultationsService {
       }
 
       if (consultation.doctorId !== doctorProfile.id) {
-        throw new ForbiddenException('You are not assigned to this consultation');
+        throw new ForbiddenException(
+          'You are not assigned to this consultation',
+        );
       }
 
       if (consultation.status !== ConsultationStatus.SCHEDULED) {
@@ -41,9 +58,15 @@ export class ConsultationsService {
       }
 
       // Encrypt PHI parameters
-      const encryptedMedicine = this.encryptionService.encrypt(JSON.stringify(dto.medicineDetails));
-      const encryptedDosage = this.encryptionService.encrypt(dto.dosageInstructions);
-      const encryptedNotes = dto.notes ? this.encryptionService.encrypt(dto.notes) : null;
+      const encryptedMedicine = this.encryptionService.encrypt(
+        JSON.stringify(dto.medicineDetails),
+      );
+      const encryptedDosage = this.encryptionService.encrypt(
+        dto.dosageInstructions,
+      );
+      const encryptedNotes = dto.notes
+        ? this.encryptionService.encrypt(dto.notes)
+        : null;
 
       // Create prescription record
       const prescription = await tx.prescription.create({
@@ -84,7 +107,11 @@ export class ConsultationsService {
     });
   }
 
-  async cancelConsultation(userId: string, userRole: string, consultationId: string) {
+  async cancelConsultation(
+    userId: string,
+    userRole: string,
+    consultationId: string,
+  ) {
     return this.prisma.$transaction(async (tx) => {
       const consultation = await tx.consultation.findUnique({
         where: { id: consultationId },
@@ -97,15 +124,21 @@ export class ConsultationsService {
 
       // Check access permission: patient, assigned doctor, or admin
       if (userRole === 'PATIENT' && consultation.patientId !== userId) {
-        throw new ForbiddenException('You are not authorized to cancel this consultation');
+        throw new ForbiddenException(
+          'You are not authorized to cancel this consultation',
+        );
       }
 
       if (userRole === 'DOCTOR' && consultation.doctor.userId !== userId) {
-        throw new ForbiddenException('You are not authorized to cancel this consultation');
+        throw new ForbiddenException(
+          'You are not authorized to cancel this consultation',
+        );
       }
 
       if (consultation.status !== ConsultationStatus.SCHEDULED) {
-        throw new BadRequestException('Consultation cannot be cancelled in its current state');
+        throw new BadRequestException(
+          'Consultation cannot be cancelled in its current state',
+        );
       }
 
       // Cancel consultation
