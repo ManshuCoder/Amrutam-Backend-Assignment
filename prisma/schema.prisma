@@ -1,0 +1,180 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                    String            @id @default(uuid())
+  email                 String            @unique
+  passwordHash          String
+  role                  String            @default("PATIENT")
+  mfaEnabled            Boolean           @default(false)
+  mfaSecret             String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  
+  profile               Profile?
+  doctorProfile         Doctor?
+  auditLogs             AuditLog[]
+  consultationsPatient  Consultation[]    @relation("PatientConsultations")
+  payments              Payment[]
+  idempotencyKeys       IdempotencyKey[]
+
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Encrypted PII (stored as ciphertext strings)
+  fullName    String
+  phone       String?
+  address     String?
+  dateOfBirth String?
+  gender      String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+model Doctor {
+  id             String             @id @default(uuid())
+  userId         String             @unique
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  specialization String
+  qualifications String             @default("[]") // Stored as a JSON string array for SQLite compatibility
+  rating         Float              @default(0.0)
+  bio            String?
+  
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  
+  availabilitySlots AvailabilitySlot[]
+  consultations     Consultation[]
+
+  @@index([specialization])
+  @@map("doctors")
+}
+
+model AvailabilitySlot {
+  id           String        @id @default(uuid())
+  doctorId     String
+  doctor       Doctor        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  startTime    DateTime
+  endTime      DateTime
+  status       String        @default("AVAILABLE")
+  
+  // Concurrency check column (Optimistic Locking)
+  version      Int           @default(0)
+  
+  consultation Consultation?
+  
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([doctorId, startTime])
+  @@index([status, startTime])
+  @@map("availability_slots")
+}
+
+model Consultation {
+  id          String             @id @default(uuid())
+  patientId   String
+  patient     User               @relation("PatientConsultations", fields: [patientId], references: [id], onDelete: Cascade)
+  
+  doctorId    String
+  doctor      Doctor             @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  slotId      String             @unique
+  slot        AvailabilitySlot   @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  
+  status      String             @default("SCHEDULED")
+  
+  prescription Prescription?
+  payment      Payment?
+  
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([status])
+  @@map("consultations")
+}
+
+model Prescription {
+  id                 String       @id @default(uuid())
+  consultationId     String       @unique
+  consultation       Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  
+  // Encrypted PHI (stored as ciphertext strings)
+  medicineDetails    String       // JSON string of medicines (encrypted)
+  dosageInstructions String       // (encrypted)
+  notes              String?      // (encrypted)
+  
+  signedPdfUrl       String?
+  
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@map("prescriptions")
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  consultationId String        @unique
+  consultation   Consultation  @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  amount         Float
+  status         String        @default("PENDING")
+  
+  transactionId  String?       @unique
+  idempotencyKey String?       @unique
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId])
+  @@map("payments")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  action    String
+  details   String
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+
+  @@index([userId])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
+
+model IdempotencyKey {
+  key            String   @id
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  responseStatus Int
+  responseBody   String
+  createdAt      DateTime @default(now())
+
+  @@map("idempotency_keys")
+}
